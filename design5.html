@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RTR Charts Design 5 - Bold Kinetic (Testing)</title>
+<meta name="description" content="RTR 3.6.9 TradingView indicator setup. Entry, stoploss and targets on chart. Testing design 5.">
+<style>
+*{box-sizing:border-box}:root{--bg:#140b06;--panel:#211208;--text:#fff4e8;--muted:#c9aa90;--a:#fb923c;--a2:#ea580c;--r:0px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Arial Black',Arial,sans-serif;line-height:1.55;overflow-x:hidden}
+a{color:inherit} .wrap{width:min(1760px,94vw);margin:auto}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid color-mix(in srgb,var(--a) 25%,transparent)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0} .logo{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.04em} .logo img{width:42px;height:42px;border-radius:10px}
+.links{display:flex;gap:22px;color:var(--muted);font-size:15px} .links a{text-decoration:none}
+.btn{display:inline-block;padding:14px 24px;border-radius:var(--r);text-decoration:none;font-weight:800;border:1px solid var(--a)} .solid{background:var(--a);color:#08110f} .ghost{color:var(--a)}
+.hero{position:relative;padding:84px 0 56px;text-align:left;overflow:hidden} #vanta{position:absolute;inset:0;opacity:.5}
+.hero .wrap{position:relative;z-index:2} .tag{display:inline-block;border:1px solid var(--a);color:var(--a);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:clamp(42px,7vw,96px);line-height:.98;margin:22px 0;max-width:1050px} h1 span{color:var(--a)} .sub{font-size:clamp(17px,2vw,22px);color:var(--muted);max-width:760px;margin:0}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px;justify-content:flex-start}
+.stats{display:flex;gap:34px;flex-wrap:wrap;margin-top:38px;justify-content:flex-start;color:var(--muted)} .stats b{display:block;color:var(--text);font-size:24px}
+.ticker{overflow:hidden;border-block:1px solid color-mix(in srgb,var(--a) 30%,transparent);padding:12px 0;white-space:nowrap;color:var(--muted)} .ticker div{display:inline-block;animation:tick 28s linear infinite} @keyframes tick{to{transform:translateX(-50%)}}
+section{padding:76px 0} h2{font-size:clamp(32px,4.5vw,58px);line-height:1.05;margin:0 0 16px} .lead{color:var(--muted);max-width:760px;font-size:18px}
+.chart{position:relative;border:1px solid color-mix(in srgb,var(--a) 40%,transparent);border-radius:var(--r);overflow:hidden;background:var(--panel)} .chart img{width:100%;display:block;aspect-ratio:16/8.2;object-fit:cover}
+.chart button{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:var(--a);font-size:24px;cursor:pointer} #prev{left:14px} #next{right:14px}
+.caption{padding:14px 18px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:34px} .card{background:var(--panel);border:1px solid color-mix(in srgb,var(--a) 22%,transparent);border-radius:var(--r);padding:26px} .card h3{margin:0 0 10px} .card p{color:var(--muted);margin:0} .num{color:var(--a);font-weight:900}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px} .price{font-size:42px;font-weight:900} .price small{font-size:16px;color:var(--muted)} .pop{outline:2px solid var(--a)}
+details{background:var(--panel);border-radius:var(--r);padding:20px 24px;margin:12px 0} summary{font-weight:800;cursor:pointer} details p{color:var(--muted)}
+.final{text-align:center;background:var(--panel);border-radius:var(--r);padding:56px 24px} footer{padding:34px 0 54px;color:var(--muted);font-size:14px}
+.back{position:fixed;left:16px;bottom:16px;z-index:30;background:var(--a);color:#08110f;padding:11px 16px;border-radius:999px;font-weight:900;text-decoration:none}
+@media(max-width:900px){.links{display:none}.grid,.plans{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.grid,.plans{grid-template-columns:1fr}.btn{width:100%;text-align:center}.chart img{aspect-ratio:16/11}section{padding:52px 0}}
+@media(prefers-reduced-motion:reduce){.ticker div{animation:none}}
+</style></head><body>
+<a class="back" href="index.html">All designs</a>
+<header><div class="wrap"><nav><div class="logo"><img src="assets/rtr-profile.png" alt="RTR Charts logo">RTR CHARTS</div>
+<div class="links"><a href="#charts">Charts</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#plans">Plans</a><a href="#faq">FAQ</a></div>
+<a class="btn solid" href="#plans">Get Access</a></nav></div></header>
+
+<div class="hero"><div id="vanta"></div><div class="wrap">
+<span class="tag" data-hero>Design 5 testing only</span>
+<h1 data-hero>Entry, stoploss and targets. <span>Marked before you trade.</span></h1>
+<p class="sub" data-hero>RTR 3.6.9 is a TradingView indicator setup for all markets and all timeframes. See the plan on the chart, then decide with a clear head.</p>
+<div class="cta" data-hero><a class="btn solid" href="#plans">See Plans</a><a class="btn ghost" href="#charts">See Real Charts</a></div>
+<div class="stats" data-hero><div><b>All Markets</b>Indices, forex, crypto</div><div><b>All Timeframes</b>Scalping to swing</div><div><b>3 Platforms</b>TradingView, SuperCharting, MT5</div></div>
+</div></div>
+<div class="ticker"><div id="tick">NIFTY &nbsp; BANKNIFTY &nbsp; XAUUSD &nbsp; BTCUSD &nbsp; EURUSD &nbsp; USDJPY &nbsp; CRUDE OIL &nbsp; SILVER &nbsp; NIFTY &nbsp; BANKNIFTY &nbsp; XAUUSD &nbsp; BTCUSD &nbsp; EURUSD &nbsp; USDJPY &nbsp; CRUDE OIL &nbsp; SILVER &nbsp;</div></div>
+
+<section id="charts"><div class="wrap" data-reveal><h2>See RTR on real charts</h2><p class="lead">Real chart screens. Sideways time shows in gray, so you can wait instead of forcing a trade.</p>
+<div class="chart"><img id="slide" src="assets/rtr-btc-sideways-hero.jpg" alt="RTR indicator on BTC chart"><button id="prev" aria-label="Previous chart">‹</button><button id="next" aria-label="Next chart">›</button>
+<div class="caption"><span id="cap">BTCUSD 1h, sideways zone in gray</span><span id="count">1 / 3</span></div></div></div></section>
+
+<section id="features"><div class="wrap" data-reveal><h2>What you get on chart</h2><p class="lead">Big type and motion. GSAP headline reveal, fast ticker, strong orange accent for reels traffic.</p><div class="grid">
+<div class="card"><div class="num">01</div><h3>Entry, SL, Targets</h3><p>Trade plan levels marked near price, so risk is clear before entry.</p></div>
+<div class="card"><div class="num">02</div><h3>Sideways in gray</h3><p>Flat market shows as gray lines. No signal pressure in a dull zone.</p></div>
+<div class="card"><div class="num">03</div><h3>Multi timeframe view</h3><p>Higher timeframe bias in one dashboard, without switching charts again and again.</p></div>
+<div class="card"><div class="num">04</div><h3>Buy and sell alerts</h3><p>Set alerts and step away. Come back when the chart calls you.</p></div>
+</div></div></section>
+
+<section id="how"><div class="wrap" data-reveal><h2>How it works</h2><div class="grid" style="grid-template-columns:repeat(3,1fr)">
+<div class="card"><div class="num">Step 1</div><h3>Choose a plan</h3><p>Pick 6 months, 12 months or lifetime access.</p></div>
+<div class="card"><div class="num">Step 2</div><h3>Share username</h3><p>Send your TradingView username on WhatsApp after payment.</p></div>
+<div class="card"><div class="num">Step 3</div><h3>Add invite only script</h3><p>Open Indicators, then Invite-only, and add RTR 3.6.9 to your chart.</p></div>
+</div></div></section>
+
+<section id="plans"><div class="wrap" data-reveal><h2>Plans</h2><p class="lead">Invite only access to your TradingView username. UPI, card and crypto accepted.</p><div class="plans">
+<div class="card"><h3>Basic</h3><div class="price">₹5,999 <small>/ 6 months ($65)</small></div><p>Full indicator access for 6 months.</p><p><a class="btn ghost" href="https://rtrcharts369.github.io/rtr-charts/checkout.html?plan=basic">Get Basic Plan</a></p></div>
+<div class="card pop"><h3>Pro</h3><div class="price">₹8,999 <small>/ 12 months ($99)</small></div><p>Full indicator access for 12 months.</p><p><a class="btn solid" href="https://rtrcharts369.github.io/rtr-charts/checkout.html?plan=pro">Get Pro Plan</a></p></div>
+<div class="card"><h3>Premium</h3><div class="price">₹10,999 <small>/ lifetime ($120)</small></div><p>Full indicator access, lifetime.</p><p><a class="btn ghost" href="https://rtrcharts369.github.io/rtr-charts/checkout.html?plan=premium">Get Premium Plan</a></p></div>
+</div></div></section>
+
+<section id="faq"><div class="wrap" data-reveal><h2>Questions</h2>
+<details><summary>Which markets does RTR work on?</summary><p>Indices, forex, crypto, gold and stocks, on the timeframes you trade.</p></details>
+<details><summary>How do I get access after payment?</summary><p>Share your TradingView username on WhatsApp. Access is invite only to that username.</p></details>
+<details><summary>Is there a free trial?</summary><p>No free trial. Please check the real charts and plans first, then decide.</p></details>
+<details><summary>Does it place trades for me?</summary><p>No. RTR is an indicator. You place and manage your own trades.</p></details>
+</div></section>
+
+<section><div class="wrap"><div class="final" data-reveal><h2>Trade with a clear plan on chart</h2><p class="lead" style="margin:auto">Choose your plan and get invite only access.</p><p><a class="btn solid" href="#plans">Get RTR Access</a></p></div></div></section>
+<footer><div class="wrap">RTR CHARTS. Trading involves risk. Past chart examples do not guarantee future results. This is a testing design, not the live website.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.topology.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<script>
+var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+try{if(!reduced&&window.VANTA&&window.THREE){VANTA.TOPOLOGY({el:'#vanta',THREE:window.THREE,mouseControls:true,touchControls:true,gyroControls:false,color:0xfb923c,backgroundColor:0x140b06,points:11,spacing:18,scale:1,scaleMobile:1});}}catch(e){}
+var lenis=null;
+try{if(!reduced&&window.Lenis){lenis=new Lenis({duration:1.15,smoothWheel:true});var tickEl=document.getElementById('tick');lenis.on('scroll',function(e){if(tickEl)tickEl.style.animationDuration=Math.max(8,28-Math.abs(e.velocity||0)*2)+'s';if(window.ScrollTrigger)ScrollTrigger.update();});function raf(t){lenis.raf(t);requestAnimationFrame(raf);}requestAnimationFrame(raf);}}catch(e){}
+try{if(!reduced&&window.gsap){gsap.from('[data-hero]',{y:36,opacity:0,duration:.95,stagger:.12,ease:'power3.out'});if(window.ScrollTrigger){gsap.registerPlugin(ScrollTrigger);gsap.utils.toArray('[data-reveal]').forEach(function(el){gsap.from(el,{y:44,opacity:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 86%'}});});}}}catch(e){}
+var slides=[['assets/rtr-btc-sideways-hero.jpg','BTCUSD 1h, sideways zone in gray'],['assets/rtr-xauusd-5m-hero.jpg','XAUUSD Gold 5m, entry SL and targets'],['assets/rtr-nifty-1m-hero.jpg','NIFTY 50 1m, fast timeframe view']],i=0;
+function show(n){i=(n+slides.length)%slides.length;document.getElementById('slide').src=slides[i][0];document.getElementById('cap').textContent=slides[i][1];document.getElementById('count').textContent=(i+1)+' / 3';}
+document.getElementById('prev').onclick=function(){show(i-1);};document.getElementById('next').onclick=function(){show(i+1);};
+if(!reduced)setInterval(function(){show(i+1);},4200);
+</script></body></html>
