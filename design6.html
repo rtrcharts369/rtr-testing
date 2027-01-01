@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RTR Charts Design 6 - Look First Hero (Testing)</title>
+<meta name="description" content="RTR 3.6.9 TradingView indicator setup. Entry, stoploss and targets on chart. Testing design 6, staged hero.">
+<style>
+*{box-sizing:border-box}:root{--bg:#05080d;--panel:#0b1119;--text:#f4f7fb;--muted:#a7b4c4;--blue:#2962ff;--teal:#2dd4bf;--r:18px}
+html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,-apple-system,sans-serif;line-height:1.55;overflow-x:hidden}
+a{color:inherit}.wrap{width:min(1760px,94vw);margin:auto}
+.back{position:fixed;left:16px;bottom:16px;z-index:40;background:#fff;color:#05080d;padding:11px 16px;border-radius:999px;font-weight:900;text-decoration:none;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.btn{display:inline-block;padding:14px 24px;border-radius:999px;text-decoration:none;font-weight:800;border:1px solid rgba(255,255,255,.55)}
+.solid{background:var(--blue);border-color:var(--blue);color:#fff}.ghost{color:#fff;background:rgba(5,8,13,.35);backdrop-filter:blur(8px)}
+/* Staged hero, Figma style: full bleed image, nav on top, headline builds in stages */
+.hero{position:relative;min-height:100svh;overflow:hidden;display:flex;flex-direction:column}
+.hero-bg{position:absolute;inset:-4%;background:url('assets/rtr-btc-sideways-hero.jpg') center/cover no-repeat;filter:brightness(.62) saturate(1.05);will-change:transform,opacity}
+.hero-bg2{position:absolute;inset:-4%;background:url('assets/rtr-xauusd-5m-hero.jpg') center/cover no-repeat;filter:brightness(.58) saturate(1.1);opacity:0;will-change:transform,opacity}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,6,11,.88) 0%,rgba(3,6,11,.55) 46%,rgba(3,6,11,.12) 78%),linear-gradient(0deg,rgba(3,6,11,.9),transparent 42%)}
+.hero nav{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 0}
+.logo{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:.05em;font-size:19px;text-decoration:none}
+.logo img{width:44px;height:44px;border-radius:11px}
+.links{display:flex;gap:30px;font-size:16px;font-weight:600}.links a{text-decoration:none;opacity:.92}.links a:hover{opacity:1;text-decoration:underline}
+.hero-main{position:relative;z-index:4;flex:1;display:flex;flex-direction:column;justify-content:center;padding:40px 0 130px;max-width:980px}
+.tag{display:inline-block;align-self:flex-start;border:1px solid rgba(255,255,255,.5);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;background:rgba(5,8,13,.4)}
+h1{font-size:clamp(56px,10vw,148px);line-height:.95;margin:26px 0 0;font-weight:900;letter-spacing:-.02em;text-shadow:0 6px 40px rgba(0,0,0,.55)}
+h1 .line2{color:#fff}h1 .dot{color:var(--blue)}
+.sub{font-size:clamp(17px,2vw,22px);color:#d7e1ee;max-width:680px;margin:26px 0 0;text-shadow:0 2px 18px rgba(0,0,0,.7)}
+.search{margin-top:34px;display:flex;align-items:center;gap:14px;background:#fff;color:#334155;border-radius:999px;padding:10px 10px 10px 26px;max-width:640px;box-shadow:0 18px 50px rgba(0,0,0,.5);font-size:17px}
+.search span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search a{background:var(--blue);color:#fff;text-decoration:none;font-weight:800;padding:12px 22px;border-radius:999px;white-space:nowrap}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.chip{border:1px solid rgba(255,255,255,.45);background:rgba(5,8,13,.55);backdrop-filter:blur(8px);padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px}
+.chip b{color:var(--teal)}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
+.video-card{position:absolute;right:3vw;bottom:96px;z-index:5;width:min(340px,86vw);background:rgba(8,13,21,.78);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:18px;backdrop-filter:blur(14px);box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.video-card img{width:100%;height:118px;object-fit:cover;border-radius:13px;display:block}
+.video-card h3{margin:14px 0 4px;font-size:18px}.video-card p{margin:0;color:var(--muted);font-size:14px}
+.video-card a{display:inline-flex;align-items:center;gap:9px;margin-top:14px;background:#fff;color:#05080d;font-weight:900;text-decoration:none;padding:10px 18px;border-radius:999px}
+.play{width:0;height:0;border-left:11px solid #05080d;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.chev{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:5;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.55);display:grid;place-items:center;font-size:22px;text-decoration:none;background:rgba(5,8,13,.4)}
+.replay{position:absolute;left:3vw;bottom:26px;z-index:5;background:rgba(5,8,13,.55);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer}
+.stage-dots{position:absolute;right:3vw;top:110px;z-index:5;display:flex;flex-direction:column;gap:9px}
+.stage-dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.35);display:block}
+.stage-dots i.on{background:#fff}
+.ticker{overflow:hidden;border-block:1px solid rgba(255,255,255,.14);padding:12px 0;white-space:nowrap;color:var(--muted)} .ticker div{display:inline-block;animation:tick 28s linear infinite}@keyframes tick{to{transform:translateX(-50%)}}
+section{padding:76px 0}h2{font-size:clamp(32px,4.5vw,58px);line-height:1.05;margin:0 0 16px}.lead{color:var(--muted);max-width:760px;font-size:18px}
+.chart{position:relative;border:1px solid rgba(255,255,255,.18);border-radius:var(--r);overflow:hidden;background:var(--panel)}
+.chart img{width:100%;display:block;aspect-ratio:16/8.2;object-fit:cover}
+.chart button{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:#fff;font-size:24px;cursor:pointer}#prev{left:14px}#next{right:14px}
+.caption{padding:14px 18px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:34px}
+.card{background:var(--panel);border:1px solid rgba(255,255,255,.13);border-radius:var(--r);padding:26px}.card h3{margin:0 0 10px}.card p{color:var(--muted);margin:0}.num{color:var(--blue);font-weight:900}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}.price{font-size:42px;font-weight:900}.price small{font-size:16px;color:var(--muted)}.pop{outline:2px solid var(--blue)}
+details{background:var(--panel);border-radius:var(--r);padding:20px 24px;margin:12px 0}summary{font-weight:800;cursor:pointer}details p{color:var(--muted)}
+.final{text-align:center;background:var(--panel);border-radius:var(--r);padding:56px 24px}footer{padding:34px 0 64px;color:var(--muted);font-size:14px}
+@media(max-width:1100px){.video-card{display:none}}
+@media(max-width:900px){.links{display:none}.grid,.plans{grid-template-columns:1fr 1fr}.stage-dots{display:none}}
+@media(max-width:600px){.grid,.plans{grid-template-columns:1fr}.hero-main{padding-bottom:110px}h1{font-size:clamp(52px,16vw,76px)}.search{font-size:15px;padding-left:18px}.search a{padding:11px 16px}.cta .btn{width:100%;text-align:center}.chart img{aspect-ratio:16/11}section{padding:52px 0}.replay{left:auto;right:16px;bottom:84px}}
+@media(prefers-reduced-motion:reduce){.ticker div{animation:none}html{scroll-behavior:auto}}
+</style></head><body>
+<a class="back" href="index.html">All designs</a>
+
+<div class="hero" id="hero">
+  <div class="hero-bg" id="bg1"></div><div class="hero-bg2" id="bg2"></div><div class="hero-shade"></div>
+  <div class="wrap" style="position:relative;z-index:5;width:min(1760px,94vw)">
+    <nav>
+      <a class="logo" href="#"><img src="assets/rtr-profile.png" alt="RTR Charts logo">RTR CHARTS</a>
+      <div class="links"><a href="#charts">Charts</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#plans">Plans</a><a href="#faq">FAQ</a></div>
+      <a class="btn solid" href="#plans">Get Started</a>
+    </nav>
+  </div>
+  <div class="wrap hero-main">
+    <span class="tag" data-stage="2">Design 6 testing only</span>
+    <h1><span data-stage="2">Look first<span class="dot">.</span></span><br><span class="line2" data-stage="4">Then trade<span class="dot">.</span></span></h1>
+    <p class="sub" data-stage="3">RTR 3.6.9 marks entry, stoploss and targets on your chart, and shows sideways time in gray. See the setup first, then decide.</p>
+    <div class="search" data-stage="3"><span>Search markets here: NIFTY, BTC, Gold</span><a href="#charts">See Charts</a></div>
+    <div class="chips" data-stage="3">
+      <span class="chip"><b>NIFTY</b> indices</span><span class="chip"><b>BTCUSD</b> crypto</span>
+      <span class="chip"><b>XAUUSD</b> gold</span><span class="chip"><b>EURUSD</b> forex</span>
+    </div>
+    <div class="cta" data-stage="4"><a class="btn solid" href="#plans">See Plans</a><a class="btn ghost" href="#features">What You Get</a></div>
+  </div>
+  <div class="video-card" data-stage="3">
+    <img src="assets/rtr-nifty-1m-hero.jpg" alt="RTR indicator on NIFTY chart">
+    <h3>Preparation before the trade</h3>
+    <p>Entry, stoploss, targets and sideways zone, on one real chart.</p>
+    <a href="#charts"><span class="play"></span>See Real Charts</a>
+  </div>
+  <div class="stage-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <button class="replay" id="replay" type="button">Replay intro</button>
+  <a class="chev" href="#charts" aria-label="Scroll to charts">⌄</a>
+</div>
+
+<div class="ticker"><div id="tick">NIFTY &nbsp; BANKNIFTY &nbsp; XAUUSD &nbsp; BTCUSD &nbsp; EURUSD &nbsp; USDJPY &nbsp; CRUDE OIL &nbsp; SILVER &nbsp; NIFTY &nbsp; BANKNIFTY &nbsp; XAUUSD &nbsp; BTCUSD &nbsp; EURUSD &nbsp; USDJPY &nbsp; CRUDE OIL &nbsp; SILVER &nbsp;</div></div>
+
+<section id="charts"><div class="wrap" data-reveal><h2>See RTR on real charts</h2><p class="lead">Real chart screens. Sideways time shows in gray, so you can wait instead of forcing a trade.</p>
+<div class="chart"><img id="slide" src="assets/rtr-btc-sideways-hero.jpg" alt="RTR indicator on BTC chart"><button id="prev" aria-label="Previous chart">‹</button><button id="next" aria-label="Next chart">›</button>
+<div class="caption"><span id="cap">BTCUSD 1h, sideways zone in gray</span><span id="count">1 / 3</span></div></div></div></section>
+
+<section id="features"><div class="wrap" data-reveal><h2>What you get on chart</h2><p class="lead">All markets, all timeframes, on TradingView, SuperCharting and MT5.</p><div class="grid">
+<div class="card"><div class="num">01</div><h3>Entry, SL, Targets</h3><p>Trade plan levels marked near price, so risk is clear before entry.</p></div>
+<div class="card"><div class="num">02</div><h3>Sideways in gray</h3><p>Flat market shows as gray lines. No signal pressure in a dull zone.</p></div>
+<div class="card"><div class="num">03</div><h3>Multi timeframe view</h3><p>Higher timeframe bias in one dashboard, without switching charts again and again.</p></div>
+<div class="card"><div class="num">04</div><h3>Buy and sell alerts</h3><p>Set alerts and step away. Come back when the chart calls you.</p></div>
+</div></div></section>
+
+<section id="how"><div class="wrap" data-reveal><h2>How it works</h2><div class="grid" style="grid-template-columns:repeat(3,1fr)">
+<div class="card"><div class="num">Step 1</div><h3>Choose a plan</h3><p>Pick 6 months, 12 months or lifetime access.</p></div>
+<div class="card"><div class="num">Step 2</div><h3>Share username</h3><p>Send your TradingView username on WhatsApp after payment.</p></div>
+<div class="card"><div class="num">Step 3</div><h3>Add invite only script</h3><p>Open Indicators, then Invite-only, and add RTR 3.6.9 to your chart.</p></div>
+</div></div></section>
+
+<section id="plans"><div class="wrap" data-reveal><h2>Plans</h2><p class="lead">Invite only access to your TradingView username. UPI, card and crypto accepted.</p><div class="plans">
+<div class="card"><h3>Basic</h3><div class="price">₹5,999 <small>/ 6 months ($65)</small></div><p>Full indicator access for 6 months.</p><p><a class="btn ghost" href="https://rtrcharts369.github.io/rtr-charts/checkout.html?plan=basic">Get Basic Plan</a></p></div>
+<div class="card pop"><h3>Pro</h3><div class="price">₹8,999 <small>/ 12 months ($99)</small></div><p>Full indicator access for 12 months.</p><p><a class="btn solid" href="https://rtrcharts369.github.io/rtr-charts/checkout.html?plan=pro">Get Pro Plan</a></p></div>
+<div class="card"><h3>Premium</h3><div class="price">₹10,999 <small>/ lifetime ($120)</small></div><p>Full indicator access, lifetime.</p><p><a class="btn ghost" href="https://rtrcharts369.github.io/rtr-charts/checkout.html?plan=premium">Get Premium Plan</a></p></div>
+</div></div></section>
+
+<section id="faq"><div class="wrap" data-reveal><h2>Questions</h2>
+<details><summary>Which markets does RTR work on?</summary><p>Indices, forex, crypto, gold and stocks, on the timeframes you trade.</p></details>
+<details><summary>How do I get access after payment?</summary><p>Share your TradingView username on WhatsApp. Access is invite only to that username.</p></details>
+<details><summary>Is there a free trial?</summary><p>No free trial. Please check the real charts and plans first, then decide.</p></details>
+<details><summary>Does it place trades for me?</summary><p>No. RTR is an indicator. You place and manage your own trades.</p></details>
+</div></section>
+
+<section><div class="wrap"><div class="final" data-reveal><h2>Look first. Then trade.</h2><p class="lead" style="margin:auto">Choose your plan and get invite only access.</p><p><a class="btn solid" href="#plans">Get RTR Access</a></p></div></div></section>
+<footer><div class="wrap">RTR CHARTS. Trading involves risk. Past chart examples do not guarantee future results. This is a testing design, not the live website.</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<script>
+var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var dots=document.querySelectorAll('.stage-dots i');
+function setDot(n){dots.forEach(function(d,i){d.classList.toggle('on',i<n);});}
+var intro=null;
+try{
+  if(!reduced&&window.gsap){
+    /* Staged like the Figma frames: 1 image only, 2 headline part one,
+       3 search, chips and card, 4 headline completes and background
+       crossfades to a closer chart. Content is visible without JS,
+       GSAP only hides it at timeline start. */
+    intro=gsap.timeline({defaults:{ease:'power3.out'}});
+    intro
+      .set('[data-stage]',{opacity:0,y:44})
+      .set('#bg2',{opacity:0,scale:1.14})
+      .fromTo('#bg1',{scale:1.16},{scale:1.04,duration:5.2,ease:'power1.out'},0)
+      .call(setDot,[1],0)
+      .to('[data-stage="2"]',{opacity:1,y:0,duration:.95,stagger:.14},0.85)
+      .call(setDot,[2],0.85)
+      .to('[data-stage="3"]',{opacity:1,y:0,duration:.9,stagger:.13},2.0)
+      .call(setDot,[3],2.0)
+      .to('#bg2',{opacity:1,scale:1.03,duration:1.6,ease:'power2.inOut'},3.15)
+      .to('[data-stage="4"]',{opacity:1,y:0,duration:.95,stagger:.16},3.35)
+      .call(setDot,[4],3.35)
+      .to('.chev',{y:9,duration:.75,yoyo:true,repeat:3,ease:'sine.inOut'},4.2);
+    document.getElementById('replay').onclick=function(){intro.restart();};
+    if(window.ScrollTrigger){
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.utils.toArray('[data-reveal]').forEach(function(el){
+        gsap.from(el,{y:44,opacity:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 86%'}});
+      });
+    }
+  }else{
+    setDot(4);
+    document.getElementById('replay').style.display='none';
+  }
+}catch(e){setDot(4);}
+try{
+  if(!reduced&&window.Lenis){
+    var lenis=new Lenis({duration:1.15,smoothWheel:true});
+    var tickEl=document.getElementById('tick');
+    lenis.on('scroll',function(e){
+      if(tickEl)tickEl.style.animationDuration=Math.max(8,28-Math.abs(e.velocity||0)*2)+'s';
+      if(window.ScrollTrigger)ScrollTrigger.update();
+    });
+    (function raf(t){lenis.raf(t);requestAnimationFrame(raf);})(performance.now());
+  }
+}catch(e){}
+var slides=[['assets/rtr-btc-sideways-hero.jpg','BTCUSD 1h, sideways zone in gray'],['assets/rtr-xauusd-5m-hero.jpg','XAUUSD Gold 5m, entry SL and targets'],['assets/rtr-nifty-1m-hero.jpg','NIFTY 50 1m, fast timeframe view']],i=0;
+function show(n){i=(n+slides.length)%slides.length;document.getElementById('slide').src=slides[i][0];document.getElementById('cap').textContent=slides[i][1];document.getElementById('count').textContent=(i+1)+' / 3';}
+document.getElementById('prev').onclick=function(){show(i-1);};
+document.getElementById('next').onclick=function(){show(i+1);};
+if(!reduced)setInterval(function(){show(i+1);},4200);
+</script></body></html>
